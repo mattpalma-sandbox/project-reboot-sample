@@ -1,0 +1,1803 @@
+<!doctype html>
+<html lang="en" data-theme="retro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Reboot — 4-Direction Interactive Theme Switcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       BASE TOKENS & 4 CLIENT CREATIVE DIRECTIONS
+       ===================================================================== */
+    :root {
+      --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-pixel: "Silkscreen", "JetBrains Mono", monospace;
+      --font-arcade: "Press Start 2P", "Silkscreen", monospace;
+    }
+
+    /* DIRECTION 01: 16-BIT RETRO / PICO-8 NOSTALGIA */
+    [data-theme="retro"] {
+      --bg: #0b1324;
+      --bg-image:
+        radial-gradient(2px 2px at 14% 12%, rgba(255, 250, 205, 0.7), transparent),
+        radial-gradient(2px 2px at 78% 16%, rgba(92, 200, 255, 0.65), transparent),
+        linear-gradient(180deg, #091022 0%, #12283a 42%, #18363e 68%, #1a2126 100%);
+      --bg-size: 100% 100%;
+      --nav-bg: #121826;
+      --nav-border: 4px solid #384660;
+      --surface: #141c2c;
+      --surface-alt: #0e1524;
+      --card-bg: linear-gradient(180deg, #5e6d7d 0%, #4b5968 18%, #3c4856 85%, #2f3a46 100%);
+      --card-border: 4px solid #161d26;
+      --card-radius: 16px 16px 2px 2px;
+      --card-shadow: inset 4px 4px 0 #7b8c9e, inset -4px -4px 0 #26303b, 0 10px 0 #222b36, 0 14px 0 #10161d, 0 18px 0 #1c4732;
+      --card-hover-shadow: inset 4px 4px 0 #89a0b5, 0 0 0 3px rgba(94, 255, 158, 0.55), 0 0 24px rgba(94, 255, 158, 0.4), 0 10px 0 #1e3b2e;
+      --field-bg: rgba(18, 26, 35, 0.8);
+      --field-border: 2px solid #232e3b;
+      --ink: #eaf6ee;
+      --ink-strong: #b9f5d0;
+      --muted: #9ab3c8;
+      --accent: #5eff9e;
+      --accent-ink: #06180d;
+      --accent-2: #ffd54f;
+      --accent-3: #5cc8ff;
+      --font-display: var(--font-arcade);
+      --font-ui: var(--font-pixel);
+      --font-body: var(--font-mono);
+      --btn-radius: 0px;
+      --btn-border: 3px solid #090d16;
+      --btn-shadow: inset -3px -3px 0 rgba(0,0,0,0.28), inset 3px 3px 0 rgba(255,255,255,0.22), 0 4px 0 #070b14;
+      --panel-radius: 0px;
+      --panel-border: 4px solid #485873;
+      --panel-shadow: 0 0 0 4px #0a0e18, 0 10px 0 #070a12;
+      --heading-shadow: 2px 2px 0 #070b14;
+    }
+
+    /* DIRECTION 02: TERMINAL / BRUTALIST DEV UI */
+    [data-theme="terminal"] {
+      --bg: #090d16;
+      --bg-image:
+        linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      --bg-size: 100% 4px;
+      --nav-bg: #090d16;
+      --nav-border: 1px solid #1f2937;
+      --surface: #0d131f;
+      --surface-alt: #090d16;
+      --card-bg: #0d131f;
+      --card-border: 1px solid #263244;
+      --card-radius: 0px;
+      --card-shadow: 4px 4px 0 #04070c;
+      --card-hover-shadow: 0 0 0 1px #10b981, 4px 4px 0 #10b981;
+      --field-bg: #080c14;
+      --field-border: 1px solid #1f2937;
+      --ink: #e5e7eb;
+      --ink-strong: #10b981;
+      --muted: #8b9bb4;
+      --accent: #10b981;
+      --accent-ink: #04130d;
+      --accent-2: #f59e0b;
+      --accent-3: #06b6d4;
+      --font-display: var(--font-mono);
+      --font-ui: var(--font-mono);
+      --font-body: var(--font-mono);
+      --btn-radius: 0px;
+      --btn-border: 1px solid #10b981;
+      --btn-shadow: none;
+      --panel-radius: 0px;
+      --panel-border: 1px solid #263244;
+      --panel-shadow: 4px 4px 0 #04070c;
+      --heading-shadow: none;
+    }
+
+    /* DIRECTION 03: MICROSOFT FLUENT / NEON-TECH */
+    [data-theme="fluent"] {
+      --bg: #0a1128;
+      --bg-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(145, 140, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.14), transparent 42%),
+        linear-gradient(180deg, #070d20 0%, #0a1128 55%, #0f1736 100%);
+      --bg-size: 100% 100%;
+      --nav-bg: rgba(12, 20, 46, 0.78);
+      --nav-border: 1px solid rgba(148, 163, 184, 0.18);
+      --surface: rgba(17, 27, 58, 0.72);
+      --surface-alt: rgba(10, 17, 40, 0.75);
+      --card-bg: linear-gradient(145deg, rgba(28, 42, 86, 0.82), rgba(15, 24, 54, 0.88));
+      --card-border: 1px solid rgba(145, 140, 248, 0.35);
+      --card-radius: 16px;
+      --card-shadow: 0 12px 32px rgba(3, 7, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --card-hover-shadow: 0 16px 40px rgba(56, 189, 248, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.75);
+      --field-bg: rgba(8, 14, 34, 0.6);
+      --field-border: 1px solid rgba(148, 163, 184, 0.16);
+      --ink: #f1f5f9;
+      --ink-strong: #ffffff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-ink: #061326;
+      --accent-2: #918cf8;
+      --accent-3: #34d399;
+      --font-display: var(--font-sans);
+      --font-ui: var(--font-sans);
+      --font-body: var(--font-sans);
+      --btn-radius: 10px;
+      --btn-border: 1px solid rgba(255, 255, 255, 0.15);
+      --btn-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+      --panel-radius: 18px;
+      --panel-border: 1px solid rgba(148, 163, 184, 0.2);
+      --panel-shadow: 0 18px 44px rgba(2, 6, 23, 0.55);
+      --heading-shadow: none;
+    }
+
+    /* DIRECTION 04: ISOMETRIC BLUEPRINT / SCHEMATIC LO-FI */
+    [data-theme="blueprint"] {
+      --bg: #15253d;
+      --bg-image:
+        linear-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(rgba(248, 250, 252, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(248, 250, 252, 0.05) 1px, transparent 1px),
+        linear-gradient(180deg, #162945 0%, #112036 100%);
+      --bg-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, 100% 100%;
+      --nav-bg: rgba(17, 32, 54, 0.94);
+      --nav-border: 1.5px solid rgba(248, 250, 252, 0.32);
+      --surface: rgba(20, 38, 64, 0.88);
+      --surface-alt: rgba(15, 28, 48, 0.92);
+      --card-bg: rgba(22, 42, 72, 0.86);
+      --card-border: 1.5px solid rgba(248, 250, 252, 0.42);
+      --card-radius: 3px;
+      --card-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18);
+      --card-hover-shadow: 0 0 0 2px #fb923c, 0 10px 24px rgba(10, 20, 36, 0.5);
+      --field-bg: rgba(13, 25, 44, 0.7);
+      --field-border: 1px dashed rgba(56, 189, 248, 0.45);
+      --ink: #f8fafc;
+      --ink-strong: #f8fafc;
+      --muted: #9cc2e4;
+      --accent: #fb923c;
+      --accent-ink: #1e1003;
+      --accent-2: #38bdf8;
+      --accent-3: #f8fafc;
+      --font-display: var(--font-mono);
+      --font-ui: var(--font-mono);
+      --font-body: var(--font-sans);
+      --btn-radius: 3px;
+      --btn-border: 1.5px solid #f8fafc;
+      --btn-shadow: none;
+      --panel-radius: 3px;
+      --panel-border: 1.5px solid rgba(248, 250, 252, 0.38);
+      --panel-shadow: none;
+      --heading-shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: var(--bg-image);
+      background-size: var(--bg-size);
+      background-attachment: fixed;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* =====================================================================
+       PINNED 4-DIRECTION CLIENT THEME SWITCHER BAR
+       ===================================================================== */
+    .switcher-bar {
+      background: #0b0e15;
+      border-bottom: 1px solid #262c3a;
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .switcher-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .switcher-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .switcher-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      flex: 1;
+      max-width: 860px;
+    }
+
+    .theme-btn {
+      background: #151924;
+      border: 1.5px solid #2a3142;
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: #cbd5e1;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .theme-btn:hover { background: #1c2233; border-color: #4b5563; }
+    .theme-btn.active {
+      background: #1e2638;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    .theme-btn-name {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .theme-btn-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .swatches i {
+      display: block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* =====================================================================
+       SITE NAVIGATION BAR
+       ===================================================================== */
+    .topbar {
+      background: var(--nav-bg);
+      border-bottom: var(--nav-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .msft-squares {
+      display: grid;
+      grid-template-columns: repeat(2, 9px);
+      gap: 2px;
+      padding: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .msft-squares span { display: block; width: 9px; height: 9px; }
+    .msft-squares .sq-r { background: #f25022; }
+    .msft-squares .sq-g { background: #7fba00; }
+    .msft-squares .sq-b { background: #00a4ef; }
+    .msft-squares .sq-y { background: #ffb900; }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-strong);
+      text-shadow: var(--heading-shadow);
+      line-height: 1.25;
+    }
+    [data-theme="retro"] .brand-title { font-size: 13px; color: var(--accent-2); }
+    .brand-title span { color: var(--accent); }
+
+    .brand-sub {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--btn-radius);
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: var(--btn-radius);
+      border: var(--btn-border);
+      box-shadow: var(--btn-shadow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible, .tab-btn:focus-visible, .theme-btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent-3);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    [data-theme="fluent"] .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: none;
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER & CONTROLS (GRAVES AT THE TOP)
+       ===================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      background: var(--surface);
+      border: var(--panel-border);
+      border-radius: var(--panel-radius);
+      box-shadow: var(--panel-shadow);
+      padding: 12px 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-input, .select-input {
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 9px 12px;
+    }
+    .search-input { flex: 1; min-width: 190px; max-width: 360px; }
+    .search-input::placeholder { color: var(--muted); opacity: 0.8; }
+
+    .direction-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-2);
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      padding: 6px 10px;
+    }
+
+    /* =====================================================================
+       GRAVEYARD & CODE HEAVEN GRIDS
+       ===================================================================== */
+    .yard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 24px;
+    }
+
+    .tombstone {
+      position: relative;
+      background: var(--card-bg);
+      border: var(--card-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 20px 18px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font: inherit;
+      backdrop-filter: blur(14px);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .tombstone:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-hover-shadow);
+      border-color: var(--accent);
+    }
+
+    /* Direction 01 Retro Moss Cap */
+    [data-theme="retro"] .tombstone::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 10px;
+      right: 10px;
+      height: 11px;
+      background: linear-gradient(90deg, #2d7a4d 0 18px, #47b372 18px 34px, transparent 34px 58%, #2d7a4d 58% 72%, #47b372 72% 86%, transparent 86%);
+      pointer-events: none;
+    }
+
+    /* Direction 04 Blueprint CAD Corner Ticks */
+    [data-theme="blueprint"] .tombstone::after {
+      content: "SPEC // REBOOT-01";
+      position: absolute;
+      top: -9px;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: #15253d;
+      padding: 0 6px;
+      letter-spacing: 0.08em;
+    }
+
+    .tombstone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tomb-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--field-bg);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--btn-radius);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .pill-accent {
+      color: var(--accent-3);
+      border-color: var(--accent-3);
+    }
+
+    .pill-gold {
+      color: var(--accent-2);
+      border-color: var(--accent-2);
+    }
+
+    .tomb-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-strong);
+      text-shadow: var(--heading-shadow);
+      margin: 2px 0 0;
+    }
+    [data-theme="retro"] .tomb-name { font-size: 13px; }
+
+    .tomb-field {
+      background: var(--field-bg);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      padding: 10px 12px;
+    }
+
+    .tomb-label {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .tomb-text {
+      font-size: 13px;
+      color: var(--ink);
+      opacity: 0.92;
+      line-height: 1.45;
+    }
+
+    .tomb-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .tomb-cta {
+      font-family: var(--font-ui);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    /* Code Heaven Statue Card */
+    .statue-card {
+      background: var(--surface);
+      border: 2px solid var(--accent-2);
+      border-radius: var(--panel-radius);
+      box-shadow: var(--panel-shadow);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(14px);
+    }
+
+    .statue-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .statue-art {
+      width: 58px;
+      height: 58px;
+      background: var(--field-bg);
+      border: 2px solid var(--accent-2);
+      border-radius: var(--btn-radius);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       LAUNCH VIDEO SECTION (BELOW THE GRAVES)
+       ===================================================================== */
+    .video-section {
+      margin: 34px 0 28px;
+      background: var(--surface);
+      border: var(--panel-border);
+      border-radius: var(--panel-radius);
+      box-shadow: var(--panel-shadow);
+      padding: 20px;
+      backdrop-filter: blur(14px);
+    }
+
+    .video-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .video-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--ink-strong);
+      text-shadow: var(--heading-shadow);
+      margin: 0;
+    }
+    [data-theme="retro"] .video-title { font-size: 12px; color: var(--accent-2); }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #070d1c;
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .video-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .mp4-player {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .mp4-player.active { display: block; }
+
+    .video-overlay-play {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 11, 20, 0.38);
+      transition: opacity 0.16s ease;
+    }
+    .video-overlay-play.playing { opacity: 0; pointer-events: none; }
+
+    .video-play-pill {
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: #ffffff;
+      background: rgba(10, 16, 30, 0.9);
+      border: 2px solid var(--accent);
+      border-radius: var(--btn-radius);
+      padding: 12px 22px;
+      letter-spacing: 0.06em;
+    }
+
+    .video-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      padding: 10px 12px;
+    }
+
+    .video-progress-wrap {
+      flex: 1;
+      min-width: 120px;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      cursor: pointer;
+    }
+
+    .video-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3), var(--accent-2));
+    }
+
+    .video-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    /* =====================================================================
+       OVERVIEW / 3-STEP HOW IT WORKS PANEL
+       ===================================================================== */
+    .hero {
+      background: var(--surface);
+      border: var(--panel-border);
+      border-radius: var(--panel-radius);
+      box-shadow: var(--panel-shadow);
+      padding: 26px 24px;
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (min-width: 840px) {
+      .hero-grid { grid-template-columns: 1.35fr 1fr; }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(17px, 2.2vw, 24px);
+      line-height: 1.35;
+      margin: 0 0 12px;
+      color: var(--ink-strong);
+      text-shadow: var(--heading-shadow);
+    }
+    [data-theme="retro"] .hero h1 { font-size: clamp(15px, 2vw, 20px); color: var(--accent-2); }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 58ch;
+    }
+
+    .steps-card {
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--btn-radius);
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--accent-ink);
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+
+    .step-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--surface);
+      border: var(--panel-border);
+      border-radius: var(--panel-radius);
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--ink-strong);
+      margin: 12px 0 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 9, 18, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: var(--panel-border);
+      border-radius: var(--panel-radius);
+      box-shadow: var(--panel-shadow);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      background: var(--surface-alt);
+      border-bottom: var(--field-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      margin: 0;
+      color: var(--ink-strong);
+    }
+    [data-theme="retro"] .modal-title { font-size: 12px; color: var(--accent-2); }
+
+    .close-btn {
+      background: transparent;
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      color: var(--ink);
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-group { display: grid; gap: 6px; }
+    .form-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 520px) { .form-row { grid-template-columns: 1fr 1fr; } }
+
+    label {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+    .textarea { resize: vertical; min-height: 76px; }
+
+    .field-error { font-size: 11.5px; color: #f87171; min-height: 15px; }
+
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tool-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      padding: 7px 11px;
+      font-size: 12px;
+      color: var(--ink);
+      text-transform: none;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .badge-showcase {
+      background: var(--surface-alt);
+      border: 2px solid var(--accent-2);
+      border-radius: var(--panel-radius);
+      padding: 20px;
+      text-align: center;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .social-preview {
+      width: 100%;
+      background: var(--surface-alt);
+      border: var(--field-border);
+      border-radius: var(--btn-radius);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      text-align: left;
+      white-space: pre-wrap;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- LIVE 4-DIRECTION CLIENT THEME SWITCHER -->
+  <div class="switcher-bar" role="region" aria-label="Creative Direction Theme Switcher">
+    <div class="switcher-inner">
+      <div class="switcher-label">Creative Direction</div>
+      <div class="switcher-pills" role="group" aria-label="Select visual theme">
+        <button type="button" class="theme-btn active" data-set-theme="retro">
+          <div><span class="theme-btn-num">DIRECTION 01</span><span class="theme-btn-name">16-Bit Retro</span></div>
+          <span class="swatches"><i style="background:#120726"></i><i style="background:#5eff9e"></i><i style="background:#ffd54f"></i><i style="background:#5cc8ff"></i></span>
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="terminal">
+          <div><span class="theme-btn-num">DIRECTION 02</span><span class="theme-btn-name">Terminal Dev UI</span></div>
+          <span class="swatches"><i style="background:#090d16"></i><i style="background:#10b981"></i><i style="background:#06b6d4"></i><i style="background:#f59e0b"></i></span>
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="fluent">
+          <div><span class="theme-btn-num">DIRECTION 03</span><span class="theme-btn-name">Fluent Neon-Tech</span></div>
+          <span class="swatches"><i style="background:#0a1128"></i><i style="background:#38bdf8"></i><i style="background:#918cf8"></i><i style="background:#34d399"></i></span>
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="blueprint">
+          <div><span class="theme-btn-num">DIRECTION 04</span><span class="theme-btn-name">Blueprint Schematic</span></div>
+          <span class="swatches"><i style="background:#1e293b"></i><i style="background:#fb923c"></i><i style="background:#38bdf8"></i><i style="background:#f8fafc"></i></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SITE HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="msft-squares" aria-hidden="true">
+          <span class="sq-r"></span><span class="sq-g"></span>
+          <span class="sq-b"></span><span class="sq-y"></span>
+        </div>
+        <div>
+          <div class="brand-title">PROJECT <span>REBOOT</span></div>
+          <div class="brand-sub" id="brandSub">The Side Project Graveyard</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="tabs" role="tablist" aria-label="Portal views">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="tabGraveyard">The Graveyard</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabHeaven">Code Heaven</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="reviveOwnBtn">Revive Your Own Repo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- CONTROLS (TOP, RIGHT ABOVE THE GRAVES) -->
+    <div class="controls">
+      <div class="controls-left">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search MSFT seed repos or revived projects..." aria-label="Search projects">
+        <select id="langFilter" class="select-input" aria-label="Filter by stack">
+          <option value="ALL">All Stacks</option>
+          <option value="PICO-8 / Lua">PICO-8 / Lua</option>
+          <option value="JavaScript / TS">JavaScript / TS</option>
+          <option value="Python">Python</option>
+          <option value="C# / .NET">C# / .NET</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="direction-chip" id="activeDirectionChip">Theme: 01 • 16-Bit Retro / PICO-8</div>
+    </div>
+
+    <!-- GRAVEYARD GRID (AT THE TOP) -->
+    <section id="graveyardSection" aria-label="Side Project Graveyard">
+      <div class="yard-grid" id="graveyardGrid"></div>
+    </section>
+
+    <!-- CODE HEAVEN GRID -->
+    <section id="heavenSection" class="hidden" aria-label="Code Heaven">
+      <div class="yard-grid" id="heavenGrid"></div>
+    </section>
+
+    <!-- LAUNCH VIDEO SECTION -->
+    <section class="video-section" aria-label="Project Reboot Launch Video">
+      <div class="video-header">
+        <h2 class="video-title" id="videoSectionTitle">LAUNCH VIDEO: PROJECT REBOOT</h2>
+        <span class="pill pill-accent" id="videoModeBadge">16-Bit Preview • 0:08</span>
+      </div>
+      <div class="video-stage" id="videoStage" role="button" tabindex="0" aria-label="Play or pause launch video">
+        <canvas id="launchVideoCanvas" class="video-canvas" width="320" height="180"></canvas>
+        <video id="launchMp4" class="mp4-player" controls playsinline></video>
+        <div class="video-overlay-play" id="videoOverlay">
+          <div class="video-play-pill">&#9654; PLAY</div>
+        </div>
+      </div>
+      <div class="video-bar">
+        <button type="button" class="btn btn-primary" id="videoPlayBtn">Play</button>
+        <button type="button" class="btn btn-secondary" id="videoReplayBtn">Replay</button>
+        <div class="video-progress-wrap" id="videoProgressWrap" aria-label="Video timeline">
+          <div class="video-progress-fill" id="videoProgressFill"></div>
+        </div>
+        <div class="video-time" id="videoTime">0:00 / 0:08</div>
+        <label class="btn btn-secondary" title="Load video_1797544575283328.mp4 for full audio">
+          Load MP4
+          <input type="file" id="mp4FileInput" accept="video/mp4,video/*" style="display:none;">
+        </label>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS (PATH B-ONLY FLOW) -->
+    <section class="hero" aria-label="How Project Reboot works">
+      <div class="hero-grid">
+        <div>
+          <span class="pill pill-accent" style="display:inline-block; margin-bottom:12px;">Microsoft Developer Challenge • GitHub-Native Path B</span>
+          <h1 id="heroTitle">Pick a dead MSFT repo—or revive your own—with Copilot &amp; Foundry.</h1>
+          <p>
+            No custom accounts or forms. Select any Microsoft-seeded tombstone above (or open your own abandoned repository) to launch straight into GitHub Codespaces with Copilot and Microsoft Foundry. Verified revivals ascend to Code Heaven.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="heroReviveOwnBtn">Revive Your Own Repo</button>
+            <button type="button" class="btn btn-secondary" id="heroToggleViewBtn">Explore Code Heaven</button>
+          </div>
+        </div>
+
+        <div class="steps-card">
+          <div class="step-row">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-title">Pick a Dead Repo</div>
+              <div class="step-desc">Choose a Microsoft-seeded tombstone from The Graveyard or bring your own abandoned repo.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-title">Revive in Codespaces with MSFT AI</div>
+              <div class="step-desc">Use GitHub Copilot, Azure, and Microsoft Foundry to fix what killed the project.</div>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-title">Ascend to Code Heaven</div>
+              <div class="step-desc">Submit your Pull Request to earn your Code Heaven statue and shareable Revival Badge.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: INSPECT & REVIVE SEED PROJECT OR OWN REPO -->
+  <div class="modal-backdrop" id="reviveModal" role="dialog" aria-modal="true" aria-labelledby="reviveModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="reviveModalTitle">Revive with Microsoft AI</h2>
+        <button type="button" class="close-btn" data-close="reviveModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="reviveModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: REVIVAL BADGE -->
+  <div class="modal-backdrop" id="badgeModal" role="dialog" aria-modal="true" aria-labelledby="badgeModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="badgeModalTitle">Ascended to Code Heaven</h2>
+        <button type="button" class="close-btn" data-close="badgeModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="badgeModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const THEME_META = {
+      retro: {
+        chip: "Theme: 01 • 16-Bit Retro / PICO-8",
+        sub: "The Side Project Graveyard",
+        cta: "Revive in Codespaces →"
+      },
+      terminal: {
+        chip: "Theme: 02 • Terminal / Brutalist Dev UI",
+        sub: "> ./side-project-graveyard --path=b",
+        cta: "$ git revive →"
+      },
+      fluent: {
+        chip: "Theme: 03 • Microsoft Fluent / Neon-Tech",
+        sub: "AI Revival Hub • Copilot + Foundry",
+        cta: "Open in Codespaces →"
+      },
+      blueprint: {
+        chip: "Theme: 04 • Isometric Blueprint / Schematic",
+        sub: "REVIVAL SCHEMATIC // REV 1.0",
+        cta: "LAUNCH WORKSPACE →"
+      }
+    };
+
+    // Microsoft-seeded sample projects from the uploaded alignment deck
+    const INITIAL_PROJECTS = [
+      {
+        id: "seed-bug-dungeon",
+        name: "The Bug Dungeon",
+        lang: "PICO-8 / Lua",
+        handle: "@msdev",
+        cause: "One too many unresolved dependencies.",
+        business: "17 monsters still need defeating.",
+        status: "graveyard",
+        isSample: true,
+        revival: null
+      },
+      {
+        id: "seed-one-click",
+        name: "The One-Click App",
+        lang: "JavaScript / TS",
+        handle: "@AnnaCodes",
+        cause: "Started with one button. Ended with 47 settings, three dashboards and a user authentication system.",
+        business: "Still needs that one click.",
+        status: "graveyard",
+        isSample: true,
+        revival: null
+      },
+      {
+        id: "seed-lava-jumper",
+        name: "LAVA-JUMPER v0.1",
+        lang: "PICO-8 / Lua",
+        handle: "@msdev",
+        cause: "Collision physics broke on Level 2 and the sprite sheet was never finished.",
+        business: "Add playable levels and a working boss screen using Copilot.",
+        status: "graveyard",
+        isSample: true,
+        revival: null
+      }
+    ];
+
+    let state = {
+      theme: "retro",
+      view: "graveyard",
+      search: "",
+      lang: "ALL",
+      projects: JSON.parse(JSON.stringify(INITIAL_PROJECTS))
+    };
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeHandle(h) {
+      const clean = h.trim().replace(/^@+/, "");
+      return clean ? "@" + clean : "@developer";
+    }
+
+    function getTombIcon(theme) {
+      if (theme === "terminal") {
+        return `<svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4 6l4 4-4 4M10 14h6" stroke="#10b981" stroke-width="2" stroke-linecap="square"/>
+        </svg>`;
+      }
+      if (theme === "fluent") {
+        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 19V9a6 6 0 1112 0v10H6z" fill="url(#fg)" stroke="#38bdf8" stroke-width="1.5"/>
+          <defs><linearGradient id="fg" x1="6" y1="3" x2="18" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#918cf8"/></linearGradient></defs>
+        </svg>`;
+      }
+      if (theme === "blueprint") {
+        return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7 19V9l5-3 5 3v10H7z" stroke="#f8fafc" stroke-width="1.4" stroke-dasharray="2 1"/>
+          <path d="M12 6v13M4 19h16" stroke="#38bdf8" stroke-width="1.2"/>
+        </svg>`;
+      }
+      // Retro 16-bit pixel crest
+      return `<svg width="24" height="24" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="2" width="2" height="2" fill="#5eff9e"/>
+        <rect x="9" y="2" width="2" height="2" fill="#5eff9e"/>
+        <rect x="2" y="4" width="10" height="5" fill="#5eff9e"/>
+        <rect x="4" y="5" width="2" height="2" fill="#161d26"/>
+        <rect x="8" y="5" width="2" height="2" fill="#161d26"/>
+        <rect x="5" y="9" width="4" height="3" fill="#5eff9e"/>
+      </svg>`;
+    }
+
+    function getStatueIcon(theme) {
+      if (theme === "terminal") {
+        return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" stroke="#f59e0b" stroke-width="1.5"/>
+          <path d="M8 12l3 3 5-6" stroke="#10b981" stroke-width="2"/>
+        </svg>`;
+      }
+      if (theme === "fluent") {
+        return `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="10" r="6" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.6"/>
+          <path d="M9 10l2 2 4-4M7 19h10" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (theme === "blueprint") {
+        return `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <polygon points="12,3 20,8 20,16 12,21 4,16 4,8" stroke="#fb923c" stroke-width="1.5"/>
+          <path d="M12 3v18M4 8l16 8M20 8L4 16" stroke="#38bdf8" stroke-width="1" opacity="0.65"/>
+        </svg>`;
+      }
+      return `<svg width="38" height="38" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="5" y="1" width="6" height="1" fill="#fff59d"/>
+        <rect x="4" y="2" width="8" height="3" fill="#ffd54f"/>
+        <rect x="6" y="5" width="4" height="2" fill="#ffd54f"/>
+        <rect x="4" y="7" width="8" height="4" fill="#f59e0b"/>
+        <rect x="6" y="7" width="4" height="3" fill="#ffe082"/>
+        <rect x="5" y="11" width="2" height="2" fill="#d97706"/>
+        <rect x="9" y="11" width="2" height="2" fill="#d97706"/>
+        <rect x="3" y="13" width="10" height="2" fill="#ffd54f"/>
+      </svg>`;
+    }
+
+    function setTheme(themeName) {
+      state.theme = themeName;
+      document.documentElement.setAttribute("data-theme", themeName);
+      document.querySelectorAll("[data-set-theme]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.setTheme === themeName);
+      });
+      const meta = THEME_META[themeName];
+      document.getElementById("activeDirectionChip").textContent = meta.chip;
+      document.getElementById("brandSub").textContent = meta.sub;
+      render();
+    }
+
+    function getFiltered(status) {
+      const q = state.search.trim().toLowerCase();
+      return state.projects.filter(p => {
+        if (p.status !== status) return false;
+        if (state.lang !== "ALL" && p.lang !== state.lang) return false;
+        if (!q) return true;
+        return `${p.name} ${p.cause} ${p.business} ${p.handle} ${p.lang}`.toLowerCase().includes(q);
+      });
+    }
+
+    function render() {
+      const isHeaven = state.view === "heaven";
+      document.getElementById("graveyardSection").classList.toggle("hidden", isHeaven);
+      document.getElementById("heavenSection").classList.toggle("hidden", !isHeaven);
+      document.getElementById("tabGraveyard").classList.toggle("active", !isHeaven);
+      document.getElementById("tabHeaven").classList.toggle("active", isHeaven);
+      document.getElementById("heroToggleViewBtn").textContent = isHeaven ? "Back to The Graveyard" : "Explore Code Heaven";
+
+      renderGraveyard();
+      renderHeaven();
+    }
+
+    function renderGraveyard() {
+      const grid = document.getElementById("graveyardGrid");
+      const items = getFiltered("graveyard");
+      const meta = THEME_META[state.theme];
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            ${getTombIcon(state.theme)}
+            <h3>No seed tombstones match this filter</h3>
+            <p>Try clearing your filter—or revive your own abandoned repository straight into Code Heaven.</p>
+            <button type="button" class="btn btn-primary" id="emptyOwnBtn">Revive Your Own Repo</button>
+          </div>`;
+        document.getElementById("emptyOwnBtn").addEventListener("click", () => openReviveModal(null));
+        return;
+      }
+
+      grid.innerHTML = items.map(p => `
+        <button type="button" class="tombstone" data-id="${esc(p.id)}">
+          <div class="tombstone-top">
+            <div class="tomb-icon">${getTombIcon(state.theme)}</div>
+            <div class="tag-row">
+              ${p.isSample ? '<span class="pill">Sample Seed</span>' : ''}
+              <span class="pill pill-accent">${esc(p.lang)}</span>
+            </div>
+          </div>
+          <div class="tomb-name">${esc(p.name)}</div>
+          <div class="tomb-field">
+            <div class="tomb-label">Cause of Death</div>
+            <div class="tomb-text">${esc(p.cause)}</div>
+          </div>
+          <div class="tomb-field">
+            <div class="tomb-label">Unfinished Business</div>
+            <div class="tomb-text">${esc(p.business)}</div>
+          </div>
+          <div class="tomb-footer">
+            <span>Seeded by ${esc(p.handle)}</span>
+            <span class="tomb-cta">${esc(meta.cta)}</span>
+          </div>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".tombstone").forEach(btn => {
+        btn.addEventListener("click", () => openReviveModal(btn.dataset.id));
+      });
+    }
+
+    function renderHeaven() {
+      const grid = document.getElementById("heavenGrid");
+      const items = getFiltered("heaven");
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            ${getStatueIcon(state.theme)}
+            <h3>Code Heaven awaits its first revival</h3>
+            <p>Click any Microsoft seed tombstone in The Graveyard—or revive your own old repository—using Copilot and Foundry to earn your statue.</p>
+            <button type="button" class="btn btn-primary" id="goYardBtn">Browse The Graveyard</button>
+          </div>`;
+        document.getElementById("goYardBtn").addEventListener("click", () => { state.view = "graveyard"; render(); });
+        return;
+      }
+
+      grid.innerHTML = items.map(p => `
+        <article class="statue-card">
+          <div class="statue-header">
+            <div class="statue-art">${getStatueIcon(state.theme)}</div>
+            <div>
+              <span class="pill pill-gold" style="display:inline-block; margin-bottom:4px;">Code Heaven Statue</span>
+              <div class="tomb-name" style="margin:0;">${esc(p.name)}</div>
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">
+                Revived by <strong style="color:var(--accent-2);">${esc(p.revival.by)}</strong>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${p.revival.tools.map(t => `<span class="pill pill-accent">${esc(t)}</span>`).join("")}
+          </div>
+          <div class="tomb-field">
+            <div class="tomb-label">How It Was Revived</div>
+            <div class="tomb-text">${esc(p.revival.notes)}</div>
+          </div>
+          <div class="tomb-footer">
+            <span>${esc(p.lang)}</span>
+            <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:11px;" data-badge-id="${esc(p.id)}">View Badge</button>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-badge-id]").forEach(btn => {
+        btn.addEventListener("click", () => openBadgeModal(btn.dataset.badgeId));
+      });
+    }
+
+    function openReviveModal(seedId) {
+      const proj = seedId ? state.projects.find(p => p.id === seedId) : null;
+      document.getElementById("reviveModalTitle").textContent = proj ? `Revive: ${proj.name}` : "Revive Your Own Old Repo";
+
+      document.getElementById("reviveModalBody").innerHTML = `
+        ${proj ? `
+          <div class="tomb-field">
+            <div class="tomb-label">Microsoft Seed Project • ${esc(proj.lang)}</div>
+            <div class="tomb-text"><strong>Cause of Death:</strong> ${esc(proj.cause)}<br><strong>Unfinished Business:</strong> ${esc(proj.business)}</div>
+          </div>
+        ` : `
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownName">Project Name *</label>
+              <input type="text" id="ownName" class="input" placeholder="e.g., My 2021 Weather CLI" maxlength="60">
+              <div class="field-error" id="errOwnName"></div>
+            </div>
+            <div class="form-group">
+              <label for="ownLang">Primary Stack</label>
+              <select id="ownLang" class="input">
+                <option value="JavaScript / TS">JavaScript / TS</option>
+                <option value="Python">Python</option>
+                <option value="C# / .NET">C# / .NET</option>
+                <option value="PICO-8 / Lua">PICO-8 / Lua</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+        `}
+        <form id="reviveSubmitForm" novalidate style="display:grid; gap:12px;">
+          <div class="form-group">
+            <label for="revHandle">Your GitHub Handle *</label>
+            <input type="text" id="revHandle" class="input" placeholder="e.g., @yourhandle" maxlength="40">
+            <div class="field-error" id="errRevHandle"></div>
+          </div>
+          <div class="form-group">
+            <label>Microsoft AI Tools Used *</label>
+            <div class="checkbox-group">
+              <label class="tool-toggle"><input type="checkbox" name="aiTool" value="GitHub Copilot" checked> GitHub Copilot</label>
+              <label class="tool-toggle"><input type="checkbox" name="aiTool" value="Microsoft Foundry" checked> Microsoft Foundry</label>
+              <label class="tool-toggle"><input type="checkbox" name="aiTool" value="Azure"> Azure</label>
+            </div>
+            <div class="field-error" id="errRevTools"></div>
+          </div>
+          <div class="form-group">
+            <label for="revNotes">How did you bring it back to life? *</label>
+            <textarea id="revNotes" class="textarea" placeholder="e.g., Launched Codespaces, used Copilot to fix broken dependencies, and connected a Foundry endpoint." maxlength="240"></textarea>
+            <div class="field-error" id="errRevNotes"></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="reviveModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Move to Code Heaven</button>
+          </div>
+        </form>
+      `;
+
+      document.getElementById("reviveSubmitForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const by = document.getElementById("revHandle").value.trim();
+        const notes = document.getElementById("revNotes").value.trim();
+        const tools = Array.from(document.querySelectorAll('input[name="aiTool"]:checked')).map(c => c.value);
+        const ownNameEl = document.getElementById("ownName");
+        const ownName = ownNameEl ? ownNameEl.value.trim() : "";
+
+        if (ownNameEl) document.getElementById("errOwnName").textContent = ownName ? "" : "Project name is required.";
+        document.getElementById("errRevHandle").textContent = by ? "" : "GitHub handle is required.";
+        document.getElementById("errRevTools").textContent = tools.length ? "" : "Select at least one tool.";
+        document.getElementById("errRevNotes").textContent = notes ? "" : "Describe how you revived it.";
+
+        if ((ownNameEl && !ownName) || !by || !tools.length || !notes) return;
+
+        let targetId = "";
+        if (proj) {
+          proj.status = "heaven";
+          proj.revival = { by: normalizeHandle(by), tools, notes };
+          targetId = proj.id;
+        } else {
+          targetId = "own-" + Date.now();
+          state.projects.unshift({
+            id: targetId,
+            name: ownName,
+            lang: document.getElementById("ownLang").value,
+            handle: normalizeHandle(by),
+            cause: "Personal abandoned repository.",
+            business: "Revived via Path B.",
+            status: "heaven",
+            isSample: false,
+            revival: { by: normalizeHandle(by), tools, notes }
+          });
+        }
+
+        closeModal("reviveModal");
+        state.view = "heaven";
+        render();
+        openBadgeModal(targetId);
+      });
+
+      openModal("reviveModal");
+    }
+
+    function openBadgeModal(id) {
+      const proj = state.projects.find(p => p.id === id);
+      if (!proj || !proj.revival) return;
+      const socialText = `I just resurrected "${proj.name}" using ${proj.revival.tools.join(" + ")} and earned my statue in Code Heaven! ${proj.revival.notes} #MicrosoftCopilot #ProjectReboot`;
+
+      document.getElementById("badgeModalBody").innerHTML = `
+        <div class="badge-showcase">
+          ${getStatueIcon(state.theme)}
+          <div style="font-family:var(--font-display); font-size:13px; color:var(--accent-2);">PROJECT REVIVED BADGE</div>
+          <div style="font-size:15px; font-weight:700; color:var(--ink-strong);">${esc(proj.name)}</div>
+          <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">
+            Revived by <strong style="color:var(--accent);">${esc(proj.revival.by)}</strong> • ${esc(proj.revival.tools.join(", "))}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Shareable Social Post (X)</label>
+          <div class="social-preview">${esc(socialText)}</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="badgeModal">Done</button>
+          <button type="button" class="btn btn-primary" id="copyPostBtn">Copy Post Text</button>
+        </div>
+      `;
+
+      document.getElementById("copyPostBtn").addEventListener("click", async (e) => {
+        const b = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(socialText);
+          b.textContent = "Copied!";
+          setTimeout(() => { b.textContent = "Copy Post Text"; }, 1600);
+        } catch (_) {
+          b.textContent = "Select & Copy Above";
+        }
+      });
+
+      openModal("badgeModal");
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Wire Theme Switcher
+    document.querySelectorAll("[data-set-theme]").forEach(btn => {
+      btn.addEventListener("click", () => setTheme(btn.dataset.setTheme));
+    });
+
+    // Wire Navigation & Filters
+    document.getElementById("tabGraveyard").addEventListener("click", () => { state.view = "graveyard"; render(); });
+    document.getElementById("tabHeaven").addEventListener("click", () => { state.view = "heaven"; render(); });
+    document.getElementById("heroToggleViewBtn").addEventListener("click", () => {
+      state.view = state.view === "graveyard" ? "heaven" : "graveyard";
+      render();
+    });
+    document.getElementById("reviveOwnBtn").addEventListener("click", () => openReviveModal(null));
+    document.getElementById("heroReviveOwnBtn").addEventListener("click", () => openReviveModal(null));
+    document.getElementById("searchInput").addEventListener("input", (e) => { state.search = e.target.value; render(); });
+    document.getElementById("langFilter").addEventListener("change", (e) => { state.lang = e.target.value; render(); });
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.getAttribute("data-close");
+      if (target) closeModal(target);
+      if (e.target.classList.contains("modal-backdrop")) e.target.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+    });
+
+    // Interactive Launch Video Player (Built-in 16-bit Canvas + Local MP4 Loader)
+    (function initVideoPlayer() {
+      const canvas = document.getElementById("launchVideoCanvas");
+      const mp4 = document.getElementById("launchMp4");
+      const stage = document.getElementById("videoStage");
+      const overlay = document.getElementById("videoOverlay");
+      const playBtn = document.getElementById("videoPlayBtn");
+      const replayBtn = document.getElementById("videoReplayBtn");
+      const progWrap = document.getElementById("videoProgressWrap");
+      const progFill = document.getElementById("videoProgressFill");
+      const timeEl = document.getElementById("videoTime");
+      const fileInput = document.getElementById("mp4FileInput");
+      const modeBadge = document.getElementById("videoModeBadge");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      const DUR = 8.0;
+      let t = 0.4, playing = false, usingMp4 = false, objUrl = null, lastTs = null, rafId = null;
+
+      const stars = Array.from({ length: 32 }, (_, i) => ({
+        x: (i * 53 + 11) % 316, y: (i * 29 + 7) % 80,
+        c: i % 5 === 0 ? "#5eff9e" : (i % 3 === 0 ? "#ffd54f" : "#ffffff")
+      }));
+      const bits = Array.from({ length: 44 }, (_, i) => ({
+        ox: ((i * 37) % 70) - 35, speed: 22 + (i % 5) * 10, phase: (i % 9) * 0.1,
+        ch: i % 2 === 0 ? "1" : "0", gold: i % 3 === 0
+      }));
+
+      function fmt(s) {
+        const n = Math.max(0, Math.floor(s));
+        return `0:${n < 10 ? "0" + n : n}`;
+      }
+
+      function drawFrame(sec) {
+        ctx.clearRect(0, 0, 320, 180);
+        const hMix = Math.max(0, Math.min(1, (sec - 4.8) / 1.0));
+        if (hMix < 1) {
+          ctx.fillStyle = "#091022"; ctx.fillRect(0, 0, 320, 180);
+          ctx.fillStyle = "#13293d"; ctx.fillRect(0, 56, 320, 52);
+          ctx.fillStyle = "#193b40"; ctx.fillRect(0, 96, 320, 30);
+          stars.forEach((s, i) => { if ((Math.floor(sec * 5) + i) % 7 !== 0) { ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, 2, 2); } });
+          ctx.fillStyle = "#f8f0a8";
+          ctx.fillRect(150, 26, 12, 4); ctx.fillRect(146, 30, 8, 14); ctx.fillRect(150, 44, 14, 4);
+          ctx.fillStyle = "#1e593d"; ctx.fillRect(0, 126, 320, 12);
+          ctx.fillStyle = "#32241f"; ctx.fillRect(0, 138, 320, 42);
+
+          const diss = Math.max(0, Math.min(1, (sec - 4.2) / 0.8));
+          if (diss < 1) {
+            ctx.save(); ctx.globalAlpha = 1 - diss;
+            if (sec > 3.2) { ctx.fillStyle = "rgba(94,255,158,0.25)"; ctx.fillRect(178, 82, 78, 74); }
+            ctx.fillStyle = "#5c6b7a"; ctx.fillRect(184, 88, 66, 62); ctx.fillRect(190, 82, 54, 6);
+            ctx.fillStyle = "#3a4654"; ctx.fillRect(188, 92, 58, 54);
+            ctx.fillStyle = "#3da36b"; ctx.fillRect(184, 88, 16, 4); ctx.fillRect(232, 88, 18, 4);
+            ctx.fillStyle = "#4b5866"; ctx.fillRect(178, 150, 78, 8);
+            ctx.fillStyle = "#b9f5d0"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center";
+            ctx.fillText("THE BUG DUNGEON", 217, 112);
+            ctx.fillStyle = "#94b5a6"; ctx.font = "6px monospace"; ctx.fillText("Too Many Deps", 217, 125);
+            ctx.restore();
+          }
+
+          if (sec >= 0.8) {
+            const p = Math.min(1, (sec - 0.8) / 1.7);
+            const hx = Math.round(-16 + p * 142);
+            ctx.fillStyle = "#7c3f1c"; ctx.fillRect(hx + 2, 124, 10, 4);
+            ctx.fillStyle = "#f6c79c"; ctx.fillRect(hx + 4, 128, 8, 7);
+            ctx.fillStyle = "#2563eb"; ctx.fillRect(hx + 2, 135, 10, 10);
+            ctx.fillStyle = "#1e293b"; ctx.fillRect(hx + 3, 145, 3, 6); ctx.fillRect(hx + 8, 145, 3, 6);
+            if (sec >= 2.6 && sec < 3.5) {
+              ctx.fillStyle = "#e2e8f0"; ctx.fillRect(hx + 10, 114, 3, 16);
+              ctx.fillStyle = "#5cc8ff"; ctx.fillRect(hx + 5, 106, 13, 9);
+              ctx.fillStyle = "#f472b6"; ctx.fillRect(hx + 6, 107, 6, 4);
+              ctx.fillStyle = "#ffd54f"; ctx.fillRect(hx + 11, 111, 6, 4);
+            } else if (sec >= 3.5) {
+              ctx.fillStyle = "#e2e8f0"; ctx.fillRect(hx + 12, 136, 14, 3);
+              ctx.fillStyle = "#5cc8ff"; ctx.fillRect(hx + 24, 131, 10, 12);
+              ctx.fillStyle = "#f472b6"; ctx.fillRect(hx + 25, 132, 5, 5);
+              ctx.fillStyle = "#ffd54f"; ctx.fillRect(hx + 28, 137, 5, 5);
+            }
+          }
+
+          if (sec >= 3.3 && sec <= 5.0) {
+            ctx.fillStyle = "#1b2838"; ctx.fillRect(184, 16, 66, 18); ctx.fillRect(194, 8, 46, 10);
+            ctx.fillStyle = "#5eff9e"; ctx.fillRect(211, 34, 12, 116);
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(215, 34, 4, 116);
+          }
+
+          if (sec >= 3.6) {
+            const bt = sec - 3.6;
+            ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
+            bits.forEach(b => {
+              const py = 148 - bt * b.speed - b.phase * 28;
+              if (py > 4 && py < 168) {
+                ctx.fillStyle = b.gold ? "#ffd54f" : "#5eff9e";
+                ctx.fillText(b.ch, 217 + b.ox * Math.min(1.4, bt * 0.7), py);
+              }
+            });
+          }
+        }
+
+        if (hMix > 0) {
+          ctx.save(); ctx.globalAlpha = hMix;
+          ctx.fillStyle = "#120726"; ctx.fillRect(0, 0, 320, 180);
+          ctx.strokeStyle = "rgba(192,132,252,0.45)"; ctx.lineWidth = 1;
+          for (let y = 18; y < 180; y += 18) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(320, y); ctx.stroke(); }
+          for (let x = 0; x <= 320; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 180); ctx.stroke(); }
+          ctx.fillStyle = "rgba(255,213,79,0.22)"; ctx.fillRect(132, 82, 56, 70);
+          ctx.fillStyle = "#fff59d"; ctx.fillRect(150, 84, 20, 4);
+          ctx.fillStyle = "#ffd54f"; ctx.fillRect(148, 88, 24, 10);
+          ctx.fillStyle = "#ffd54f"; ctx.fillRect(154, 99, 12, 10);
+          ctx.fillStyle = "#f59e0b"; ctx.fillRect(150, 109, 20, 16);
+          ctx.fillStyle = "#ffd54f"; ctx.fillRect(142, 134, 36, 6);
+          ctx.fillStyle = "#b45309"; ctx.fillRect(138, 140, 44, 6);
+          ctx.textAlign = "center"; ctx.font = "bold 18px monospace";
+          ctx.fillStyle = "#090414"; ctx.fillText("PROJECT REBOOT", 162, 46);
+          ctx.fillStyle = "#ffd54f"; ctx.fillText("PROJECT REBOOT", 160, 44);
+          ctx.font = "bold 9px monospace"; ctx.fillStyle = "#5eff9e";
+          ctx.fillText("REVIVE OLD CODE WITH MSFT AI", 160, 60);
+          ctx.restore();
+        }
+        progFill.style.width = `${(sec / DUR) * 100}%`;
+        timeEl.textContent = `${fmt(sec)} / 0:08`;
+      }
+
+      function tick(ts) {
+        if (!playing || usingMp4) return;
+        if (lastTs === null) lastTs = ts;
+        t += (ts - lastTs) / 1000;
+        lastTs = ts;
+        if (t >= DUR) { t = DUR; drawFrame(t); setPlaying(false); return; }
+        drawFrame(t);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function setPlaying(next) {
+        if (usingMp4) {
+          if (next) mp4.play().catch(() => {}); else mp4.pause();
+          playBtn.textContent = next ? "Pause" : "Play";
+          return;
+        }
+        playing = next; lastTs = null;
+        overlay.classList.toggle("playing", playing);
+        playBtn.textContent = playing ? "Pause" : "Play";
+        if (playing) { if (t >= DUR) t = 0; rafId = requestAnimationFrame(tick); }
+        else if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+
+      stage.addEventListener("click", () => { if (!usingMp4) setPlaying(!playing); });
+      playBtn.addEventListener("click", () => { if (usingMp4) setPlaying(mp4.paused); else setPlaying(!playing); });
+      replayBtn.addEventListener("click", () => {
+        if (usingMp4) { mp4.currentTime = 0; mp4.play().catch(() => {}); playBtn.textContent = "Pause"; }
+        else { t = 0; drawFrame(0); setPlaying(true); }
+      });
+      progWrap.addEventListener("click", (e) => {
+        const r = progWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        if (usingMp4 && mp4.duration) mp4.currentTime = ratio * mp4.duration;
+        else { t = ratio * DUR; drawFrame(t); }
+      });
+      fileInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        if (objUrl) URL.revokeObjectURL(objUrl);
+        objUrl = URL.createObjectURL(f);
+        usingMp4 = true; playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        canvas.style.display = "none"; overlay.classList.add("playing");
+        mp4.src = objUrl; mp4.classList.add("active");
+        modeBadge.textContent = `Loaded MP4 • ${f.name}`;
+        mp4.play().catch(() => {}); playBtn.textContent = "Pause";
+      });
+      mp4.addEventListener("timeupdate", () => {
+        if (!usingMp4 || !mp4.duration) return;
+        progFill.style.width = `${(mp4.currentTime / mp4.duration) * 100}%`;
+        timeEl.textContent = `${fmt(mp4.currentTime)} / ${fmt(mp4.duration)}`;
+      });
+      mp4.addEventListener("play", () => { playBtn.textContent = "Pause"; });
+      mp4.addEventListener("pause", () => { playBtn.textContent = "Play"; });
+
+      drawFrame(t);
+    })();
+
+    render();
+  </script>
+</body>
+</html>
