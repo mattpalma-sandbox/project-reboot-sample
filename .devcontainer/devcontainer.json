@@ -1,0 +1,1 @@
+{"name":"Project Reboot sample","image":"mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm","customizations":{"vscode":{"extensions":["GitHub.copilot","GitHub.copilot-chat"]}},"forwardPorts":[8000]}

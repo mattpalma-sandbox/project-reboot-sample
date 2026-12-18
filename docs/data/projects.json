@@ -1,0 +1,38 @@
+{
+  "graveyard": [
+    {
+      "id": "the-bug-dungeon",
+      "name": "The Bug Dungeon",
+      "stack": "JavaScript / Canvas",
+      "cause": "One dependency too many.",
+      "goal": "Get all 17 monsters to spawn. The dungeon is a little too quiet."
+    },
+    {
+      "id": "the-one-click-app",
+      "name": "The One-Click App",
+      "stack": "JavaScript / DOM",
+      "cause": "One button turned into 47 settings.",
+      "goal": "Make one working action button. No account, dashboard, or detour."
+    },
+    {
+      "id": "lava-jumper-v0-1",
+      "name": "LAVA-JUMPER v0.1",
+      "stack": "JavaScript / Canvas",
+      "cause": "Level 2 collision physics gave out.",
+      "goal": "Fix the landing and unlock a playable boss stage."
+    }
+  ],
+  "codeHeaven": [
+    {
+      "id": "example-001",
+      "projectName": "The One-Click App",
+      "revivedBy": "@DemoDev",
+      "toolsUsed": [
+        "GitHub Copilot",
+        "Microsoft Foundry"
+      ],
+      "revivalSummary": "Cut the settings and made the one click do what it promised.",
+      "isSample": true
+    }
+  ]
+}
