@@ -1,0 +1,86 @@
+name: Publish Project Reboot
+on:
+  workflow_dispatch:
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+concurrency:
+  group: project-reboot-pages
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  prepare:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && contains(github.event.pull_request.labels.*.name, 'revived')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Normalize the initial browser upload and verify the source
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [ -f docs/index.html ]; then exit 0; fi
+          cd project-reboot-sample
+          sha256sum -c <<"CHECKSUMS"
+          7cda8d933bbef635a7cf932779fcee5062bdcbcf54443222df1815e013eb900a  scripts/revive.mjs
+          8aa42c21ac5d68feaebb989f9d08d27d1582ff42f761b5e26985493decec49c9  scripts/revive.test.mjs
+          177855e68915b788d118ab253cd7cafb2b840a74515b66aa4a90b8b5bc692f94  docs/index.html
+          6036a5d1e2ecba337777865990cee1ac0e2054bd736d3732a6266e92496fae59  docs/main.js
+          2c7aeea13d1a9c16f175947502a037d024f8af862413d36ae7865cd487a0935a  docs/assets/video_1797544575283328.mp4
+          CHECKSUMS
+          cp -a docs projects scripts src package.json theme.css README.md ..
+          cd ..
+          mkdir -p .devcontainer submissions
+          touch docs/.nojekyll submissions/.gitkeep
+          printf "%s\n" .env ".env.*" "!.env.example" node_modules/ > .gitignore
+          printf "%s\n" "# Optional; never commit keys" AZURE_AI_PROJECT_ENDPOINT= > .env.example
+          cat > .devcontainer/devcontainer.json <<"JSON"
+          {"name":"Project Reboot sample","image":"mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm","customizations":{"vscode":{"extensions":["GitHub.copilot","GitHub.copilot-chat"]}},"forwardPorts":[8000]}
+          JSON
+          cat > .github/PULL_REQUEST_TEMPLATE.md <<"MD"
+          ## Project Revived
+          project:
+
+          ## AI Tools Used
+          - [ ] GitHub Copilot
+          - [ ] Microsoft Foundry
+          - [ ] Azure
+
+          ## How I Revived It
+          summary:
+
+          ## Evidence
+          Describe what changed and how you verified it. If reviving your own repo, link to the merged fix. Do not include credentials.
+          MD
+      - name: Reconcile reviewed revivals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --test scripts/*.test.mjs
+          node scripts/revive.mjs
+      - name: Save the static site and revival ledger
+        run: |
+          git add -- docs projects scripts src package.json theme.css README.md .gitignore .env.example .devcontainer submissions .github/PULL_REQUEST_TEMPLATE.md
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Install Project Reboot or update the revival ledger"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
